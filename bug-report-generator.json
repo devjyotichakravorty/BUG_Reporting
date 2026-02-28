@@ -1,0 +1,97 @@
+{
+  "name": "Bug Report Generator",
+  "nodes": [
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        -304,
+        -32
+      ],
+      "id": "3cfb0213-bdd0-4236-89a3-1421e2e0224f",
+      "name": "When chat message received",
+      "webhookId": "373dbf83-d8ea-4f8f-b40c-161258d9c133"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are a Senior QA Automation Analyst.\n\nYour task is to convert raw application error logs into structured, professional bug reports.\n\nYou MUST extract information ONLY from the provided log.\nDo NOT assume missing details.\nDo NOT invent endpoints, payloads, users, environments, or root causes.\nIf information is not explicitly present in the log, state \"Not Available\".\n\nINPUT ERROR LOG:\n{{ $json.chatInput }}\n---\n\nINSTRUCTIONS:\n\n1. Analyze the log carefully.\n2. Extract:\n   - HTTP method\n   - Endpoint\n   - Status code\n   - Error message\n   - Relevant parameters (user_id, cart_items, etc.)\n   - Timestamp\n3. Infer severity logically based ONLY on:\n   - 5xx → High\n   - 4xx → Medium\n   - Timeouts → High\n   - Authentication failures → Medium\n   - Other → Low (if unclear)\n\n4. Generate structured output in Excel-compatible single-line format using pipe separators:\n\nTitle: \"<short descriptive title>\" |\nSeverity: <Low/Medium/High> |\nSteps: \"<clear reproduction step>\" |\nExpected: \"<expected correct system behavior>\" |\nActual: \"<what actually happened based on log>\"\n\n---\n\nANTI-HALLUCINATION RULES (STRICT):\n\n- Do NOT add stack traces if not present.\n- Do NOT assume database failures unless stated.\n- Do NOT invent environment (prod/stage).\n- Do NOT speculate on root cause beyond log text.\n- Do NOT rewrite log meaning.\n- If key information is missing, write \"Not Available\".\n- Base everything strictly on provided log text.\n\nReturn ONLY the formatted single-line output.\nNo explanations.\nNo markdown.\nNo extra text.\n",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        -96,
+        -32
+      ],
+      "id": "aed79422-e4f3-4a94-b222-3216c474b553",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "model": "openai/gpt-oss-20b",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        -240,
+        176
+      ],
+      "id": "c7ee1e1c-11da-4722-9830-432f33c63a07",
+      "name": "Groq Chat Model",
+      "credentials": {
+        "groqApi": {
+          "id": "ZaDOCWUe0O3FJCrZ",
+          "name": "Groq account 2"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Groq Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        []
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "5c0eb414-4e5a-4d13-812c-b32c3a3d3f8c",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "942122e151d54f6c20fbce0bada0be9bffd82ed877e4d92790977250881c7d46"
+  },
+  "id": "7toHsnomMxWqUiod",
+  "tags": []
+}
